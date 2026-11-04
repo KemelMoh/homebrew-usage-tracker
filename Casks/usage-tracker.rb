@@ -1,8 +1,8 @@
 cask "usage-tracker" do
-  version "0.4.0"
-  sha256 "0c7369e3449e896972c3c376b46a39ef1564b73f999ca8a6182947693f66826f"
+  version "0.4.1"
+  sha256 "6b6e9da60d634a5b7d4c39c5ba80480dfd01c95481af52f780a4a4901c2d1152"
 
-  url "https://github.com/KemelMoh/usage-tracker/releases/download/v0.4.0/UsageTracker-0.4.0.dmg"
+  url "https://github.com/KemelMoh/usage-tracker/releases/download/v0.4.1/UsageTracker-0.4.1.dmg"
   name "Usage Tracker"
   desc "Menu bar usage tracker for OpenCode Go, GitHub Copilot and Claude"
   homepage "https://github.com/KemelMoh/usage-tracker"
