@@ -32,15 +32,31 @@ jobs:
         id: version
         shell: bash
         env:
+          # El token se pasa por entorno, nunca interpolado en el script, y
+          # GitHub lo enmascara en los logs. Sin autenticar, la API limita a
+          # 60 peticiones/hora por IP y los runners comparten IP, asi que la
+          # llamada fallaba de forma intermitente con un 403.
+          GH_TOKEN: ${{ github.token }}
           DISPATCH_VERSION: ${{ github.event.client_payload.version }}
           INPUT_VERSION: ${{ inputs.version }}
         run: |
+          set -euo pipefail
+
           VERSION="${DISPATCH_VERSION:-$INPUT_VERSION}"
           if [[ -z "$VERSION" ]]; then
             # Sin version indicada se usa la ultima release publicada.
-            VERSION="$(curl -fsSL https://api.github.com/repos/KemelMoh/usage-tracker/releases/latest \
-              | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
+            VERSION="$(gh api repos/KemelMoh/usage-tracker/releases/latest \
+              --jq '.tag_name' | sed 's/^v//')"
           fi
+
+          # La version acaba en una URL y en el nombre del cask, asi que se
+          # valida antes de seguir: solo digitos, letras, punto, guion y
+          # guion bajo.
+          if [[ ! "$VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z._-]*$ ]]; then
+            echo "::error::Version no valida: '$VERSION'"
+            exit 1
+          fi
+
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Version: $VERSION"
 
